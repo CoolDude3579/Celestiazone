@@ -12,7 +12,7 @@ Submitted on 5 Dec as a work in progress. The code is being built and committed 
 - [Done] Window and scrolling starfield
 - [Done] Cockpit view
 - [ ] Questions with a timer
-- [ ] Score and deity anger meter
+- [Done] Score and deity anger meter
 - [ ] Win, game over and restart
 
 ## Tech stack

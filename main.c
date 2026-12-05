@@ -31,6 +31,7 @@ Planet planets[NUM_PLANETS] = {
 
 typedef enum { SCREEN_TITLE, SCREEN_FLYING, SCREEN_QUESTION,SCREEN_RESULT, SCREEN_GAMEOVER, SCREEN_WIN, } Screen;
 Screen current = SCREEN_TITLE;
+float flyTime = 0;
 void drawStripedPlanet(Planet p)
 { 
     Color dark = ColorBrightness(p.colour,-0.3f);
@@ -59,6 +60,47 @@ void drawRingedPlanet(Planet p) {
         DrawText(TextFormat("Time: %1.f",30.0f ), 40, 640, 28, YELLOW);        // time counter for each question
         
     }
+    void updateScene(void) { 
+        for (int i = 0; i < NUM_STARS; i++) {
+            stars[i].y += stars[i].speed;
+            if (stars[i].y > SCREEN_H) {
+                stars[i].y = 0;
+                stars[i].x = GetRandomValue(0, SCREEN_W);
+            }
+        }
+
+        for (int i = 0; i < NUM_PLANETS; i++) {
+        planets[i].y += planets[i].speed;
+        if (planets[i].y - planets[i].radius * 2 > SCREEN_H) {
+        planets[i].y = -planets[i].radius * 2;
+        planets[i].x = GetRandomValue(100, SCREEN_W - 100);
+        }
+    }
+        }
+     void drawScene(void) {
+        for (int i = 0; i < NUM_STARS; i++) {
+            DrawCircle((int)stars[i].x, (int)stars[i].y, stars[i].size, stars[i].colour);
+        }
+        for (int i = 0; i < NUM_PLANETS; i++) {
+        switch (planets[i].type) {
+        case PLANET_PLAIN:
+            DrawCircle((int)planets[i].x, (int)planets[i].y, planets[i].radius, planets[i].colour);
+            break;
+        case PLANET_STRIPED:
+            drawStripedPlanet(planets[i]);
+            break;
+        case PLANET_RINGED:
+            drawRingedPlanet(planets[i]);
+            break;
+    }
+}
+      
+        DrawRectangleLinesEx((Rectangle){0,0,SCREEN_W,SCREEN_H}, 5, GRAY); // window frame
+        DrawRectangle(0, 560, SCREEN_W, 140, GRAY);                          // dashboard
+        DrawRectangleLinesEx((Rectangle){ 20, 20, 960, 520 }, 6, GRAY); 
+}
+
+    
 
 int main(void){
     InitWindow(SCREEN_W,SCREEN_H,"CelestialZone");
@@ -73,64 +115,48 @@ int main(void){
 
 
     while (!WindowShouldClose()) {
-        
-        for (int i = 0; i < NUM_STARS; i++) {
-            stars[i].y += stars[i].speed;
-            if (stars[i].y > SCREEN_H) {
-                stars[i].y = 0;
-                stars[i].x = GetRandomValue(0, SCREEN_W);
-            }
-        }
-
-        for (int i = 0; i < NUM_PLANETS; i++) {
-    planets[i].y += planets[i].speed;
-    if (planets[i].y - planets[i].radius * 2 > SCREEN_H) {
-        planets[i].y = -planets[i].radius * 2;
-        planets[i].x = GetRandomValue(100, SCREEN_W - 100);
-    }
-}
-    if (current == SCREEN_TITLE) {
-        if(IsKeyPressed(KEY_ENTER)) {
+       updateScene();
+    switch (current) {
+        case SCREEN_TITLE:
+        if (IsKeyPressed(KEY_ENTER)) {
             current = SCREEN_FLYING;
         }
+        break;
+        case SCREEN_FLYING:
+            flyTime +=  GetFrameTime();
+        if (flyTime >3.0f) {
+            flyTime = 0;
+            current = SCREEN_QUESTION;
+        }
+        break;
+
+        default: break;
     }
         BeginDrawing();
         ClearBackground(BLACK);
-        DrawRectangle(0,0,SCREEN_W,SCREEN_H,BLACK);
-        DrawRectangleLinesEx((Rectangle){0,0,SCREEN_W,SCREEN_H}, 5, GRAY); // window frame
-        DrawRectangle(0, 560, SCREEN_W, 140, GRAY);                          // dashboard
-        DrawRectangleLinesEx((Rectangle){ 20, 20, 960, 520 }, 6, GRAY);         // window frame
         
-
-        for (int i = 0; i < NUM_STARS; i++) {
-            DrawCircle((int)stars[i].x, (int)stars[i].y, stars[i].size, stars[i].colour);
-        }
-        for (int i = 0; i < NUM_PLANETS; i++) {
-    switch (planets[i].type) {
-        case PLANET_PLAIN:
-            DrawCircle((int)planets[i].x, (int)planets[i].y, planets[i].radius, planets[i].colour);
+        drawScene();
+    
+         switch (current) {
+        case SCREEN_TITLE:
+            DrawText("CelestiaZone", 330, 320, 50, WHITE);
+            DrawText("Press Enter to start", 360, 400, 25, WHITE);
             break;
-        case PLANET_STRIPED:
-            drawStripedPlanet(planets[i]);
+        case SCREEN_FLYING:
+            drawDashboard();
             break;
-        case PLANET_RINGED:
-            drawRingedPlanet(planets[i]);
+        case SCREEN_QUESTION:
+            drawDashboard();
+            DrawText("Question goes here", 330, 250, 30, WHITE);
+            break;
+        default:
             break;
     }
-}       
-        if (current == SCREEN_TITLE) 
- {      DrawText("CelestiaZone", 330, 320, 50, WHITE);
-        DrawText("Press Enter to start", 360, 400, 25, WHITE);
- }
-        if (current == SCREEN_FLYING) 
-        {
-            drawDashboard();
-        }
    
         EndDrawing();
+    
+    
     }
-    
-    
     
 CloseWindow();
 return 0;

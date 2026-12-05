@@ -9,7 +9,7 @@ Answer in time, or the space deity will destroy your ship and never let humans l
 ## Status: work in progress
 Submitted on 5 Dec as a work in progress. The code is being built and committed step by step until the interview on 7 Dec.
 
-- [ ] Window and scrolling starfield
+- [Done] Window and scrolling starfield
 - [ ] Cockpit view
 - [ ] Questions with a timer
 - [ ] Score and deity anger meter

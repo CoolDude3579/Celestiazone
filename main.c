@@ -28,6 +28,9 @@ Planet planets[NUM_PLANETS] = {
     { 500, 300, 50, 0.2f, PLANET_STRIPED, (Color){ 215, 170, 120, 255 }},
     { 800, 200, 40, 0.25f, PLANET_RINGED, (Color){ 230, 205, 150, 255 } }
 };
+
+typedef enum { SCREEN_TITLE, SCREEN_FLYING, SCREEN_QUESTION,SCREEN_RESULT, SCREEN_GAMEOVER, SCREEN_WIN, } Screen;
+Screen current = SCREEN_TITLE;
 void drawStripedPlanet(Planet p)
 { 
     Color dark = ColorBrightness(p.colour,-0.3f);
@@ -50,8 +53,14 @@ void drawRingedPlanet(Planet p) {
     drawRing(p);
     EndScissorMode();
 }
+ void drawDashboard() {
+        DrawText(TextFormat("SCORE: %d", 0), 40, 600, 28, GREEN);              // placeholder score
+        DrawText(TextFormat("ANGER SCORE: %d", 0), 675, 600, 28, RED);              // space diety anger score
+        DrawText(TextFormat("Time: %1.f",30.0f ), 40, 640, 28, YELLOW);        // time counter for each question
+        
+    }
 
-int main(void) {
+int main(void){
     InitWindow(SCREEN_W,SCREEN_H,"CelestialZone");
     SetTargetFPS(60);
     for (int i = 0; i < NUM_STARS; i++) {
@@ -80,11 +89,16 @@ int main(void) {
         planets[i].x = GetRandomValue(100, SCREEN_W - 100);
     }
 }
+    if (current == SCREEN_TITLE) {
+        if(IsKeyPressed(KEY_ENTER)) {
+            current = SCREEN_FLYING;
+        }
+    }
         BeginDrawing();
         ClearBackground(BLACK);
         DrawRectangle(0,0,SCREEN_W,SCREEN_H,BLACK);
         DrawRectangleLinesEx((Rectangle){0,0,SCREEN_W,SCREEN_H}, 5, GRAY); // window frame
-        DrawRectangle(0, 560, SCREEN_W, 140, DARKGRAY);                          // dashboard
+        DrawRectangle(0, 560, SCREEN_W, 140, GRAY);                          // dashboard
         DrawRectangleLinesEx((Rectangle){ 20, 20, 960, 520 }, 6, GRAY);         // window frame
         
 
@@ -103,12 +117,16 @@ int main(void) {
             drawRingedPlanet(planets[i]);
             break;
     }
-}
-        DrawText(TextFormat("SCORE: %d", 0), 40, 600, 28, GREEN);              // placeholder score
-        DrawText(TextFormat("ANGER SCORE: %d", 0), 675, 600, 28, RED);              // space diety anger score
-        DrawText(TextFormat("Time: %1.f",30.0f ), 40, 640, 28, YELLOW);        // time counter for each question
-        DrawText("CelestiaZone", 330, 320, 50, WHITE);
-        
+}       
+        if (current == SCREEN_TITLE) 
+ {      DrawText("CelestiaZone", 330, 320, 50, WHITE);
+        DrawText("Press Enter to start", 360, 400, 25, WHITE);
+ }
+        if (current == SCREEN_FLYING) 
+        {
+            drawDashboard();
+        }
+   
         EndDrawing();
     }
     
@@ -116,5 +134,5 @@ int main(void) {
     
 CloseWindow();
 return 0;
+
 }
- 

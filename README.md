@@ -1,4 +1,4 @@
-# Celestiazone
+# CelestiaZone
 **Dhruv** · VIT Stellar Web & Tech Round 1 · **Task 3: Event-themed game (Celestial Dive)**
 
 ## The game

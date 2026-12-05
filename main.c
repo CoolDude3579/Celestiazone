@@ -86,9 +86,7 @@ int main(void) {
         DrawRectangleLinesEx((Rectangle){0,0,SCREEN_W,SCREEN_H}, 5, GRAY); // window frame
         DrawRectangle(0, 560, SCREEN_W, 140, DARKGRAY);                          // dashboard
         DrawRectangleLinesEx((Rectangle){ 20, 20, 960, 520 }, 6, GRAY);         // window frame
-        DrawText(TextFormat("SCORE: %d", 0), 40, 600, 28, GREEN);              // placeholder score
-        DrawText(TextFormat("ANGER SCORE: %d", 0), 675, 600, 28, RED);              // space diety anger score
-        DrawText(TextFormat("Time: %1.f",30 ), 40, 640, 28, YELLOW);        // time counter for each question
+        
 
         for (int i = 0; i < NUM_STARS; i++) {
             DrawCircle((int)stars[i].x, (int)stars[i].y, stars[i].size, stars[i].colour);
@@ -106,6 +104,9 @@ int main(void) {
             break;
     }
 }
+        DrawText(TextFormat("SCORE: %d", 0), 40, 600, 28, GREEN);              // placeholder score
+        DrawText(TextFormat("ANGER SCORE: %d", 0), 675, 600, 28, RED);              // space diety anger score
+        DrawText(TextFormat("Time: %1.f",30.0f ), 40, 640, 28, YELLOW);        // time counter for each question
         DrawText("CelestiaZone", 330, 320, 50, WHITE);
         
         EndDrawing();

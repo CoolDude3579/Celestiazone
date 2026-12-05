@@ -2,7 +2,7 @@
 **Dhruv** · VIT Stellar Web & Tech Round 1 · **Task 3: Event-themed game (Celestial Dive)**
 
 ## The game
-This is Celestiazone, an offline, simple and user-friendly space trivia game. You are travelling through the depths of space when you discover an anomalous space entity that seems to surpass the laws of the universe: the one who gave humans consciousness. It has decided to test space travellers by asking them questions about the stars and the knowledge they have gathered with the gift it bestowed.
+This is CelestiaZone, an offline, simple and user-friendly space trivia game. You are travelling through the depths of space when you discover an anomalous space entity that seems to surpass the laws of the universe: the one who gave humans consciousness. It has decided to test space travellers by asking them questions about the stars and the knowledge they have gathered with the gift it bestowed.
 
 Answer in time, or the space deity will destroy your ship and never let humans leave Earth again. Every wrong answer makes the deity more impatient and costs you points, and too many wrong answers in a row destroy the spaceship. Answer enough correctly to prove humanity worthy of exploring the mystery of space!
 

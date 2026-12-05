@@ -1,19 +1,33 @@
 # Celestiazone
-This is Celestiazone, an offline simple and user-friendly space trivia game 
-Concept: you are travelling through the depths of space and there you discover an anomalous 
-space entity that seems to surpass the laws of the universe and is the one who gave humans consciousness
-It has decided to test the space travellers by asking them a series of questions about the stars and the knowledge 
-they have collected with the gift of consciousness it bestowed upon them; they are in serious trouble 
-and you need to help them answer the questions in time; otherwise the space deity will destroy your ship and never permit humans 
-to leave Earth again; to deem yourselves worthy you need to answer enough questions to rank up to a certain number of points
-For every wrong answer, the space deity becomes more weary and frustrated, causing you to lose points 
- you answer too many wrong in a row the spaceship gets destroyed; be careful! Answer enough questions correctly to allow humans to keep exploring the mystery of space!
+**Dhruv** · VIT Stellar Web & Tech Round 1 · **Task 3: Event-themed game (Celestial Dive)**
 
-Tech stacks used: 
-C (C99) for the entire game logic 
-raylib for window, graphics, keyboard input, timing
-Clang (Apple Clang via Xcode command-line tools) as the compiler 
-pkg-config supplies raylib's compiler and linker flags
-Homebrew for installing raylib and pkg-config 
-Git + GitHub for version control and hosting
-VS Code for the editor used 
+## The game
+This is Celestiazone, an offline, simple and user-friendly space trivia game. You are travelling through the depths of space when you discover an anomalous space entity that seems to surpass the laws of the universe: the one who gave humans consciousness. It has decided to test space travellers by asking them questions about the stars and the knowledge they have gathered with the gift it bestowed.
+
+Answer in time, or the space deity will destroy your ship and never let humans leave Earth again. Every wrong answer makes the deity more impatient and costs you points, and too many wrong answers in a row destroy the spaceship. Answer enough correctly to prove humanity worthy of exploring the mystery of space!
+
+## Status: work in progress
+Submitted on 5 Dec as a work in progress. The code is being built and committed step by step until the interview on 7 Dec.
+
+- [ ] Window and scrolling starfield
+- [ ] Cockpit view
+- [ ] Questions with a timer
+- [ ] Score and deity anger meter
+- [ ] Win, game over and restart
+
+## Tech stack
+- **C (C99)**: entire game logic
+- **raylib**: window, graphics, keyboard input, timing
+- **Clang** (Apple Clang via Xcode Command Line Tools): compiler
+- **pkg-config**: supplies raylib's compiler and linker flags
+- **Homebrew**: installing raylib and pkg-config
+- **Git + GitHub**: version control and hosting
+- **VS Code**: editor
+
+## Setup and run (macOS)
+    brew install raylib pkg-config
+    clang main.c -o game $(pkg-config --libs --cflags raylib)
+    ./game
+
+## Credits
+- [raylib](https://www.raylib.com/) by Ramon Santamaria (zlib/libpng license)

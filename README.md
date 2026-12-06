@@ -9,6 +9,8 @@ Answer in time, or the space deity will destroy your ship and never let humans l
 ## GAME FLOW: how the game works
 TITLE -> EXPLANATION_1 (WHAT THE STORY OF THE GAME IS) -> DIETY_APPEARS -> EXPLANATION_2 (WHAT THE DIETY IS AND EXPLANATION OF HOW TO PLAY THE GAME )-> FLYING SCREEN TO THE QUESTIONS -> QUESTION -> RESULT -> GAMEOVER/WIN (R) -> TITILE
 
+## DEMO LINK:
+https://github.com/user-attachments/assets/40559064-98c7-478b-8e71-cf5db093495e
 ## Status: Completed 
 Submitted and fully completed.
 

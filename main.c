@@ -1,6 +1,7 @@
 #include "raylib.h"
 #include <stdio.h>
 #include <math.h>
+#include <stdbool.h>
 #define SCREEN_W 1000
 #define SCREEN_H 700
 typedef struct {
@@ -41,7 +42,8 @@ Color planetColours[] = {
 typedef enum { SCREEN_TITLE, 
     SCREEN_FLYING,
     SCREEN_EXPLANATION_1,
-    SCREEN_DIETY,
+    SCREEN_DEITY,
+    SCREEN_DEITY_2,
     SCREEN_EXPLANATION_2,
     SCREEN_QUESTION,
     SCREEN_RESULT,
@@ -50,6 +52,8 @@ typedef enum { SCREEN_TITLE,
  } Screen;
 Screen current = SCREEN_TITLE;
 float flyTime = 0;
+int currentQ = 0;
+bool lastCorrect = false;
 typedef struct {
     const char *text;
     const char *options[4];
@@ -241,6 +245,20 @@ Question questions[] = {
 };
 
 int numQuestions = sizeof(questions) / sizeof(questions[0]);
+void drawDeityOrb(float cx, float cy) {
+    float t = (float)GetTime();
+    float pulse = sin(t * 2.0f);
+    float coreR = 60 + 4*pulse;
+
+    for (int k = 5; k>=1;k--) {
+        DrawCircle((int)cx, (int)cy,coreR + k*12, Fade(WHITE,0.06f));
+    }
+    DrawCircle((int)cx,(int)cy,coreR,WHITE);
+    DrawRing((Vector2){ cx, cy }, coreR - 4, coreR, 0, 360, 64, LIGHTGRAY);
+    float ringR = 110 + 30 * pulse;            
+    Color ringColour = Fade((Color){ 255, 240, 170, 255 }, 0.6f + 0.3f * pulse);
+    DrawRing((Vector2){ cx, cy }, ringR - 3, ringR + 3, 0, 360, 64, ringColour);
+}
 void drawStripedPlanet(Planet p)
 { 
     Color dark = ColorBrightness(p.colour,-0.3f);
@@ -348,16 +366,20 @@ int main(void){
         case SCREEN_EXPLANATION_1:
       
         if (IsKeyPressed(KEY_ENTER)) {
-            current = SCREEN_DIETY;
+            current = SCREEN_DEITY;
 
         }
         break;
-        case SCREEN_DIETY:
+        case SCREEN_DEITY:
         
         if (IsKeyPressed(KEY_ENTER)) {
-            current = SCREEN_EXPLANATION_2;
+            current = SCREEN_DEITY_2;
         }
         break;
+        case SCREEN_DEITY_2:
+        if (IsKeyPressed(KEY_ENTER)) {
+            current = SCREEN_EXPLANATION_2;}
+            break; 
         case SCREEN_EXPLANATION_2:
         
         if (IsKeyPressed(KEY_ENTER)) {
@@ -396,7 +418,7 @@ int main(void){
              "for if you fail to answer correctly, the deity's anger will grow,\n"
              "and you may find yourself facing a perilous fate. Good luck!");
             break;
-        case SCREEN_DIETY:
+        case SCREEN_DEITY:
             drawDashboard();
             drawStoryPanel("The Deity Appears!",
             "A powerful deity appears before you, her eyes\n"
@@ -406,6 +428,10 @@ int main(void){
             "Answer wisely, for your fate hangs in the balance.");
             
             break;
+        case SCREEN_DEITY_2:
+        drawDeityOrb(500, 280);
+        DrawText("Press ENTER to continue", 380, 500, 20, GRAY);
+        break;
         case SCREEN_EXPLANATION_2:
             drawDashboard();
             drawStoryPanel("The Deity's Challenge", "The deity has posed a question to you, and you must answer it correctly\n to earn their favor."

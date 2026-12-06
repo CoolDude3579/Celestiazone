@@ -65,6 +65,8 @@ int points = START_POINTS;
 int anger = 0;
 float timeLeft = QUESTION_TIME;
 bool timedOut = false;
+
+int answeredCount = 0;
 typedef struct {
     const char *text;
     const char *options[4];
@@ -256,7 +258,10 @@ Question questions[] = {
 };
 
 int numQuestions = sizeof(questions) / sizeof(questions[0]);
+int order[sizeof(questions)/sizeof(questions[0])];
+int orderPos = 0;
 void handleAnswer(bool correct) {
+    answeredCount++;
     lastCorrect = correct;
     if (correct)
     {
@@ -267,9 +272,10 @@ void handleAnswer(bool correct) {
         if (anger < MAX_ANGER) 
         {
             anger++;
-        }
+            
+        } 
     }
-    if (points<0) {
+    if (points<1 || anger >= MAX_ANGER) {
         current = SCREEN_GAMEOVER;
         
     } else if (points >= WIN_POINTS)
@@ -289,13 +295,13 @@ Color deityColour(void) {
 }
 void drawDeityOrb(float cx, float cy,float scale, Color core) {
     float t = (float)GetTime();
-    float pulse = sin(t * 2.0f);
-    float coreR = 60 + 4*pulse;
+    float pulse = sin(t * (2.0f+anger));
+    float coreR = (60 + 4*pulse)*scale;
 
     for (int k = 5; k>=1;k--) {
-        DrawCircle((int)cx, (int)cy,coreR + k*12, Fade(WHITE,0.06f));
+        DrawCircle((int)cx, (int)cy,coreR + k*12*scale, Fade(WHITE,0.06f));
     }
-    DrawCircle((int)cx,(int)cy,coreR,WHITE);
+    DrawCircle((int)cx,(int)cy,coreR,core);
     DrawRing((Vector2){ cx, cy }, coreR - 4*scale, coreR, 0, 360, 64, LIGHTGRAY);
     float ringR = (110 + 30 * pulse)*scale;            
     Color ringColour = Fade((Color){ 255, 240, 170, 255 }, 0.6f + 0.3f * pulse);
@@ -381,18 +387,47 @@ void drawStoryPanel(const char *heading, const char *body) {
     DrawText(body, 90, 170, 22, WHITE);
     DrawText("Press ENTER to continue", 90, 450, 20, GRAY);
 }
+void drawStoryPanel_end(const char *heading, const char *body) {
+    DrawRectangle(60, 80, 880, 420, Fade(BLACK, 0.85f));
+    DrawRectangleLines(60, 80, 880, 420, SKYBLUE);
+    DrawText(heading, 90, 110, 32, GOLD);
+    DrawText(body, 90, 170, 22, WHITE);
+}
+void shuffleQuestions(void) {
+    for (int i =0; i < numQuestions; i++) {
+        order[i] = i;
 
+    }
+    for (int i = numQuestions -1; i>0;i--) {
+        int j = GetRandomValue(0,i);
+        int temp = order[i];
+        order[i] = order[j];
+        order[j] = temp;
+    }
+    orderPos = 0;
+    currentQ = order[0];
+
+}
+void nextQuestion(void) {
+    orderPos++ ;
+    if (orderPos >= numQuestions) {
+        shuffleQuestions();
+    } else {
+        currentQ = order[orderPos]; 
+    }
+}
 void resetGame(void) {
     points = START_POINTS;
     anger = 0;
-    currentQ = 0;
+    shuffleQuestions();
     flyTime = 0;
     lastCorrect = false;
     current = SCREEN_TITLE;
     timeLeft = QUESTION_TIME;
     timedOut = false;
+    answeredCount = 0;
 }
-    
+
 
 int main(void){
     InitWindow(SCREEN_W,SCREEN_H,"CelestialZone");
@@ -407,7 +442,7 @@ int main(void){
     for (int i = 0; i < NUM_PLANETS; i++) {
     planets[i].colour = planetColours[GetRandomValue(0, NUM_PLANET_COLOURS - 1)];
 }
-
+    shuffleQuestions();
     while (!WindowShouldClose()) {
        updateScene();
     switch (current) {
@@ -467,6 +502,12 @@ int main(void){
          }
         }
         break;
+        case SCREEN_RESULT:
+        if (IsKeyPressed(KEY_ENTER)) {
+            nextQuestion();
+            current = SCREEN_FLYING;
+        }
+        break;
         case SCREEN_GAMEOVER:
         
         case SCREEN_WIN:
@@ -507,16 +548,17 @@ int main(void){
             "Answer wisely, for your fate hangs in the balance.");
             
             break;
-        case SCREEN_DEITY_2:
-        drawDeityOrb(500, 280, 1.0f,WHITE);
-        DrawText("Press ENTER to continue", 380, 500, 20, GRAY);
-        break;
+        
         case SCREEN_EXPLANATION_2:
             drawDashboard();
             drawStoryPanel("The Deity's Challenge", "The deity has posed a question to you, and you must answer it correctly\n to earn their favor."
             " If you answer incorrectly, the deity's anger will grow,\n and you may face dire consequences. Take your time,\n and choose your answer carefully."
-            " Choose options 1-4 from your\nkeyboard to answer the question."); 
+            " Choose options 1-4 from your\nkeyboard to answer the question. Reach 10 points to win."); 
             break;
+        case SCREEN_DEITY_2:
+        drawDeityOrb(500, 280, 1.0f,WHITE);
+        DrawText("Press ENTER to continue", 380, 500, 20, GRAY);
+        break;
         case SCREEN_QUESTION:
             drawDashboard();
             drawDeityOrb(880,130,0.35f,deityColour());
@@ -545,23 +587,25 @@ int main(void){
         case SCREEN_GAMEOVER:
             drawDashboard();
               DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(RED, 0.3f));
-            drawStoryPanel("SHIP DESTROYED",
+            drawStoryPanel_end("SHIP DESTROYED",
              "The deity's patience has run out.\n"
              "Humanity will not leave Earth again.\n"
              "\n"
              "Press R to try again.");
+             drawDeityOrb(800,200,0.6f,deityColour());
              break;
                 
             
             break;
         case SCREEN_WIN:
              drawDashboard();
-             drawDeityOrb(800, 200, 0.6f, deityColour());
-            drawStoryPanel("THE DEITY APPROVES",
+             
+            drawStoryPanel_end("THE DEITY APPROVES",
                     "You have proven humanity worthy.\n"
                     "The stars are yours to explore.\n"
                     "\n"
                      "Press R to play again.");
+            drawDeityOrb(800, 200, 0.6f, deityColour());
                     break;
         default:
             break;

@@ -9,8 +9,8 @@ Answer in time, or the space deity will destroy your ship and never let humans l
 ## GAME FLOW: how the game works
 TITLE -> EXPLANATION_1 (WHAT THE STORY OF THE GAME IS) -> DIETY_APPEARS -> EXPLANATION_2 (WHAT THE DIETY IS AND EXPLANATION OF HOW TO PLAY THE GAME )-> FLYING SCREEN TO THE QUESTIONS -> QUESTION -> RESULT -> GAMEOVER/WIN (R) -> TITILE
 
-## Status: work in progress
-Submitted on 5 Dec as a work in progress. The code is being built and committed step by step until the interview on 7 Dec.
+## Status: Completed 
+Submitted and fully completed.
 
 - [Done] Window and scrolling starfield
 - [Done] Cockpit view

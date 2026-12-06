@@ -28,7 +28,16 @@ Planet planets[NUM_PLANETS] = {
     { 500, 300, 50, 0.2f, PLANET_STRIPED, (Color){ 215, 170, 120, 255 }},
     { 800, 200, 40, 0.25f, PLANET_RINGED, (Color){ 230, 205, 150, 255 } }
 };
-
+Color planetColours[] = {
+    (Color){ 190,  80,  60, 255 },   // rusty red, like Mars
+    (Color){ 215, 170, 120, 255 },   // sandy, like Jupiter
+    (Color){ 230, 205, 150, 255 },   // pale gold, like Saturn
+    (Color){ 100, 160, 220, 255 },   // icy blue, like Neptune
+    (Color){ 120, 200, 190, 255 },   // teal, like Uranus
+    (Color){ 170, 120, 200, 255 },   // purple, alien world
+    (Color){ 120, 180, 100, 255 }    // green, alien world
+};
+#define NUM_PLANET_COLOURS (int)(sizeof(planetColours) / sizeof(planetColours[0]))
 typedef enum { SCREEN_TITLE, 
     SCREEN_FLYING,
     SCREEN_EXPLANATION_1,
@@ -274,6 +283,9 @@ void drawRingedPlanet(Planet p) {
         if (planets[i].y - planets[i].radius * 2 > SCREEN_H) {
         planets[i].y = -planets[i].radius * 2;
         planets[i].x = GetRandomValue(100, SCREEN_W - 100);
+        planets[i].colour = planetColours[GetRandomValue(0, NUM_PLANET_COLOURS - 1)];
+        planets[i].radius = GetRandomValue(25, 60);
+        planets[i].type = GetRandomValue(0, 2);     // 0 = plain, 1 = striped, 2 = ringed
         }
     }
         }
@@ -300,6 +312,15 @@ void drawRingedPlanet(Planet p) {
         DrawRectangleLinesEx((Rectangle){ 20, 20, 960, 520 }, 6, GRAY); 
 }
 
+void drawStoryPanel(const char *heading, const char *body) {
+    DrawRectangle(60, 80, 880, 420, Fade(BLACK, 0.85f));
+    DrawRectangleLines(60, 80, 880, 420, SKYBLUE);
+    DrawText(heading, 90, 110, 32, GOLD);
+    DrawText(body, 90, 170, 22, WHITE);
+    DrawText("Press ENTER to continue", 90, 450, 20, GRAY);
+}
+
+
     
 
 int main(void){
@@ -312,7 +333,9 @@ int main(void){
     stars[i].size = GetRandomValue(1, 6);
     stars[i].colour = starColors[GetRandomValue(0, 11)];
 }
-
+    for (int i = 0; i < NUM_PLANETS; i++) {
+    planets[i].colour = planetColours[GetRandomValue(0, NUM_PLANET_COLOURS - 1)];
+}
 
     while (!WindowShouldClose()) {
        updateScene();
@@ -323,16 +346,20 @@ int main(void){
         }
         break;
         case SCREEN_EXPLANATION_1:
+      
         if (IsKeyPressed(KEY_ENTER)) {
             current = SCREEN_DIETY;
+
         }
         break;
         case SCREEN_DIETY:
+        
         if (IsKeyPressed(KEY_ENTER)) {
             current = SCREEN_EXPLANATION_2;
         }
         break;
         case SCREEN_EXPLANATION_2:
+        
         if (IsKeyPressed(KEY_ENTER)) {
             current = SCREEN_FLYING;
         }
@@ -362,31 +389,44 @@ int main(void){
             break;
         case SCREEN_EXPLANATION_1:
             drawDashboard();
-            DrawText("Explanation 1 goes here", 330, 250, 30, WHITE);
+              drawStoryPanel("Welcome travellers!", "You are travelling across the universe to explore the mysteries\n"
+             "of the cosmos. Along the way, you will encounter a powerful deity\n"
+             "who will test your knowledge of astronomy. Answer their questions\n"
+             "correctly to earn their favor and continue your journey. But beware,\n"
+             "for if you fail to answer correctly, the deity's anger will grow,\n"
+             "and you may find yourself facing a perilous fate. Good luck!");
             break;
         case SCREEN_DIETY:
             drawDashboard();
-            DrawText("DIETY GOES HERE", 330, 250, 30, WHITE);
+            drawStoryPanel("The Deity Appears!",
+            "A powerful deity appears before you, her eyes\n"
+            "glowing with an otherworldly light. She speaks in\n"
+            "a voice that echoes across the universe.\n"
+            "\n"
+            "Answer wisely, for your fate hangs in the balance.");
+            
             break;
         case SCREEN_EXPLANATION_2:
             drawDashboard();
-            DrawText("Explanation 2 goes here", 330, 250, 30, WHITE);
+            drawStoryPanel("The Deity's Challenge", "The deity has posed a question to you, and you must answer it correctly\n to earn their favor."
+            " If you answer incorrectly, the deity's anger will grow,\n and you may face dire consequences. Take your time,\n and choose your answer carefully."
+            " Choose options 1-4 from your\nkeyboard to answer the question."); 
             break;
         case SCREEN_QUESTION:
             drawDashboard();
-            DrawText("Question goes here", 330, 250, 30, WHITE);
+            DrawText("The questions appear here with 4 options", 90, 170, 22, WHITE);
             break;
         case SCREEN_RESULT:
             drawDashboard();
-            DrawText("Result goes here", 330, 250, 30, WHITE);
+            
             break;
         case SCREEN_GAMEOVER:
             drawDashboard();
-            DrawText("Game Over", 330, 250, 30, WHITE);
+            
             break;
         case SCREEN_WIN:
             drawDashboard();
-            DrawText("You Win!", 330, 250, 30, WHITE);
+            
             break;
         default:
             break;

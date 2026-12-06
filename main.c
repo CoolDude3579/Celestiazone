@@ -4,6 +4,13 @@
 #include <stdbool.h>
 #define SCREEN_W 1000
 #define SCREEN_H 700
+#define START_POINTS 3
+#define START_POINTS  3
+#define POINTS_RIGHT  1
+#define POINTS_WRONG  1
+#define WIN_POINTS    10
+#define MAX_ANGER     5
+#define QUESTION_TIME 30.0f
 typedef struct {
     float x;
     float y;
@@ -54,6 +61,10 @@ Screen current = SCREEN_TITLE;
 float flyTime = 0;
 int currentQ = 0;
 bool lastCorrect = false;
+int points = START_POINTS;
+int anger = 0;
+float timeLeft = QUESTION_TIME;
+bool timedOut = false;
 typedef struct {
     const char *text;
     const char *options[4];
@@ -245,7 +256,38 @@ Question questions[] = {
 };
 
 int numQuestions = sizeof(questions) / sizeof(questions[0]);
-void drawDeityOrb(float cx, float cy) {
+void handleAnswer(bool correct) {
+    lastCorrect = correct;
+    if (correct)
+    {
+        points += POINTS_RIGHT;
+    }
+    else {
+        points -= POINTS_WRONG;
+        if (anger < MAX_ANGER) 
+        {
+            anger++;
+        }
+    }
+    if (points<0) {
+        current = SCREEN_GAMEOVER;
+        
+    } else if (points >= WIN_POINTS)
+    {
+        current = SCREEN_WIN;
+
+    }
+    else {
+        current = SCREEN_RESULT;
+
+    }
+    }
+
+Color deityColour(void) {
+    int fade = 43*anger;
+    return (Color){255,255 - fade,255-fade,255};
+}
+void drawDeityOrb(float cx, float cy,float scale, Color core) {
     float t = (float)GetTime();
     float pulse = sin(t * 2.0f);
     float coreR = 60 + 4*pulse;
@@ -254,10 +296,10 @@ void drawDeityOrb(float cx, float cy) {
         DrawCircle((int)cx, (int)cy,coreR + k*12, Fade(WHITE,0.06f));
     }
     DrawCircle((int)cx,(int)cy,coreR,WHITE);
-    DrawRing((Vector2){ cx, cy }, coreR - 4, coreR, 0, 360, 64, LIGHTGRAY);
-    float ringR = 110 + 30 * pulse;            
+    DrawRing((Vector2){ cx, cy }, coreR - 4*scale, coreR, 0, 360, 64, LIGHTGRAY);
+    float ringR = (110 + 30 * pulse)*scale;            
     Color ringColour = Fade((Color){ 255, 240, 170, 255 }, 0.6f + 0.3f * pulse);
-    DrawRing((Vector2){ cx, cy }, ringR - 3, ringR + 3, 0, 360, 64, ringColour);
+    DrawRing((Vector2){ cx, cy }, ringR - 3 * scale, ringR + 3 * scale, 0, 360, 64, ringColour);
 }
 void drawStripedPlanet(Planet p)
 { 
@@ -282,9 +324,11 @@ void drawRingedPlanet(Planet p) {
     EndScissorMode();
 }
  void drawDashboard() {
-        DrawText(TextFormat("SCORE: %d", 0), 40, 600, 28, GREEN);              // placeholder score
-        DrawText(TextFormat("ANGER SCORE: %d", 0), 675, 600, 28, RED);              // space diety anger score
-        DrawText(TextFormat("Time: %1.f",30.0f ), 40, 640, 28, YELLOW);        // time counter for each question
+        DrawText(TextFormat("POINTS: %d", points), 40, 600, 28, GREEN);
+        DrawText(TextFormat("ANGER: %d / %d", anger, MAX_ANGER), 675, 600, 28, RED);
+        Color timeColor = (timeLeft <= 5.0f) ? RED : YELLOW;
+        DrawText(TextFormat("TIME: %.1f", timeLeft), 40, 640, 28, timeColor);
+
         
     }
     void updateScene(void) { 
@@ -338,7 +382,16 @@ void drawStoryPanel(const char *heading, const char *body) {
     DrawText("Press ENTER to continue", 90, 450, 20, GRAY);
 }
 
-
+void resetGame(void) {
+    points = START_POINTS;
+    anger = 0;
+    currentQ = 0;
+    flyTime = 0;
+    lastCorrect = false;
+    current = SCREEN_TITLE;
+    timeLeft = QUESTION_TIME;
+    timedOut = false;
+}
     
 
 int main(void){
@@ -390,10 +443,36 @@ int main(void){
             flyTime +=  GetFrameTime();
         if (flyTime >3.0f) {
             flyTime = 0;
+            timeLeft = QUESTION_TIME;
+            timedOut = false;
             current = SCREEN_QUESTION;
         }
         break;
+        case SCREEN_QUESTION: {
+        int chosen = -1;
+          if(IsKeyPressed(KEY_ONE))   chosen = 0;
+         if(IsKeyPressed(KEY_TWO))   chosen = 1;
+         if(IsKeyPressed(KEY_THREE)) chosen = 2;
+         if(IsKeyPressed(KEY_FOUR))  chosen = 3;
+         if (chosen != -1) {
+            handleAnswer(chosen == questions[currentQ].correct_option);
 
+         }else {
+            timeLeft -= GetFrameTime();
+            if (timeLeft <= 0) {
+                timeLeft = 0;
+                timedOut = true;
+                handleAnswer(false);    
+            }
+         }
+        }
+        break;
+        case SCREEN_GAMEOVER:
+        
+        case SCREEN_WIN:
+        if (IsKeyPressed(KEY_R)) {
+        resetGame();
+    }
         default: break;
     }
         BeginDrawing();
@@ -429,7 +508,7 @@ int main(void){
             
             break;
         case SCREEN_DEITY_2:
-        drawDeityOrb(500, 280);
+        drawDeityOrb(500, 280, 1.0f,WHITE);
         DrawText("Press ENTER to continue", 380, 500, 20, GRAY);
         break;
         case SCREEN_EXPLANATION_2:
@@ -440,20 +519,50 @@ int main(void){
             break;
         case SCREEN_QUESTION:
             drawDashboard();
-            DrawText("The questions appear here with 4 options", 90, 170, 22, WHITE);
+            drawDeityOrb(880,130,0.35f,deityColour());
+            DrawRectangle(60, 80, 880, 420, Fade(BLACK, 0.85f));
+            DrawRectangleLines(60, 80, 880, 420, SKYBLUE);
+            DrawText(questions[currentQ].text,90,110,26,WHITE);
+            for (int i = 0; i < 4; i++) {
+                DrawText(TextFormat("%d) %s", i + 1, questions[currentQ].options[i]), 110,220 + i*50,24,SKYBLUE);
+            }
             break;
         case SCREEN_RESULT:
             drawDashboard();
-            
+            const char *heading;
+            if (timedOut) {
+                heading = "Time's up!";
+
+            }else if (lastCorrect) {
+                heading = "Correct!";
+            }
+            else {
+                heading = "Wrong...";
+            }
+            drawStoryPanel(heading, questions[currentQ].diety_response);
+            drawDeityOrb(880,130,0.35f,deityColour());
             break;
         case SCREEN_GAMEOVER:
             drawDashboard();
+              DrawRectangle(0, 0, SCREEN_W, SCREEN_H, Fade(RED, 0.3f));
+            drawStoryPanel("SHIP DESTROYED",
+             "The deity's patience has run out.\n"
+             "Humanity will not leave Earth again.\n"
+             "\n"
+             "Press R to try again.");
+             break;
+                
             
             break;
         case SCREEN_WIN:
-            drawDashboard();
-            
-            break;
+             drawDashboard();
+             drawDeityOrb(800, 200, 0.6f, deityColour());
+            drawStoryPanel("THE DEITY APPROVES",
+                    "You have proven humanity worthy.\n"
+                    "The stars are yours to explore.\n"
+                    "\n"
+                     "Press R to play again.");
+                    break;
         default:
             break;
     }
@@ -466,4 +575,4 @@ int main(void){
 CloseWindow();
 return 0;
 
-}
+} 

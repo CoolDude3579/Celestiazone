@@ -6,6 +6,9 @@ This is CelestiaZone, an offline, simple and user-friendly space trivia game. Yo
 
 Answer in time, or the space deity will destroy your ship and never let humans leave Earth again. Every wrong answer makes the deity more impatient and costs you points, and too many wrong answers in a row destroy the spaceship. Answer enough correctly to prove humanity worthy of exploring the mystery of space!
 
+## GAME FLOW: how the game works
+TITLE -> EXPLANATION_1 (WHAT THE STORY OF THE GAME IS) -> DIETY_APPEARS -> EXPLANATION_2 (WHAT THE DIETY IS AND EXPLANATION OF HOW TO PLAY THE GAME )-> FLYING SCREEN TO THE QUESTIONS -> QUESTION -> RESULT -> GAMEOVER/WIN (R) -> TITILE
+
 ## Status: work in progress
 Submitted on 5 Dec as a work in progress. The code is being built and committed step by step until the interview on 7 Dec.
 

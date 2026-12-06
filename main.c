@@ -29,9 +29,209 @@ Planet planets[NUM_PLANETS] = {
     { 800, 200, 40, 0.25f, PLANET_RINGED, (Color){ 230, 205, 150, 255 } }
 };
 
-typedef enum { SCREEN_TITLE, SCREEN_FLYING, SCREEN_QUESTION,SCREEN_RESULT, SCREEN_GAMEOVER, SCREEN_WIN, } Screen;
+typedef enum { SCREEN_TITLE, 
+    SCREEN_FLYING,
+    SCREEN_EXPLANATION_1,
+    SCREEN_DIETY,
+    SCREEN_EXPLANATION_2,
+    SCREEN_QUESTION,
+    SCREEN_RESULT,
+    SCREEN_GAMEOVER,
+    SCREEN_WIN,
+ } Screen;
 Screen current = SCREEN_TITLE;
 float flyTime = 0;
+typedef struct {
+    const char *text;
+    const char *options[4];
+    int correct_option;
+    const char *diety_response;
+
+} Question;
+Question questions[] = {
+    {
+        "Which constellation contains the stars\nBetelgeuse and Rigel?",
+        { "Scorpius", "Orion", "Taurus", "Gemini" },
+        1,
+        "Betelgeuse is Orion's red shoulder and\nRigel is his blue-white foot."
+    },
+    {
+        "The Big Dipper is part of which constellation?",
+        { "Ursa Minor", "Draco", "Ursa Major", "Cassiopeia" },
+        2,
+        "Ursa Major means \"Great Bear\".\nThe Dipper is only its tail and back."
+    },
+    {
+        "Which star is known as the North Star?",
+        { "Polaris", "Sirius", "Vega", "Betelgeuse" },
+        0,
+        "Polaris is not the brightest star,\njust the one that barely moves."
+    },
+    {
+        "In Indian tradition, Polaris is known as:",
+        { "Shukra", "Rohini", "Arundhati", "Dhruva Tara" },
+        3,
+        "In legend, the steadfast prince Dhruva\nwas given a fixed place in the sky."
+    },
+    {
+        "What is the brightest star in the night sky\n(other than the Sun)?",
+        { "Canopus", "Arcturus", "Sirius", "Vega" },
+        2,
+        "Sirius is called the Dog Star and sits in Canis Major."
+    },
+    {
+        "How many constellations are officially\nrecognised by the IAU?",
+        { "48", "88", "64", "110" },
+        1,
+        "The 88 constellations together cover\nthe entire sky with no gaps."
+    },
+    {
+        "What shape does Cassiopeia make in the sky?",
+        { "A W (or M)", "A cross", "A triangle", "A square" },
+        0,
+        "Cassiopeia was a vain queen in Greek myth,\nplaced in the sky on her throne."
+    },
+    {
+        "What does a light-year measure?",
+        { "Time", "Speed", "Brightness", "Distance" },
+        3,
+        "One light-year is about 9.46 trillion kilometres."
+    },
+    {
+        "What is the nearest large spiral galaxy\nto the Milky Way?",
+        { "Triangulum", "Andromeda", "Whirlpool", "Sombrero" },
+        1,
+        "Andromeda is about 2.5 million light-years away and\nvisible to the naked eye from dark skies."
+    },
+    {
+        "The Pleiades star cluster is popularly called the:",
+        { "Three Kings", "Hunter's Belt", "Seven Sisters", "Twin Lights" },
+        2,
+        "In Indian astronomy the Pleiades are the nakshatra Krittika."
+    },
+    {
+        "Which constellation has the red star\nAntares at its heart?",
+        { "Sagittarius", "Leo", "Libra", "Scorpius" },
+        3,
+        "Antares means \"rival of Mars\" because of its red colour."
+    },
+    {
+        "The three bright stars in a straight line\nin Orion are called:",
+        { "Orion's Belt", "Orion's Sword", "Orion's Bow", "Orion's Crown" },
+        0,
+        "The belt stars are Alnitak, Alnilam and Mintaka."
+    },
+    {
+        "What colour are the hottest stars?",
+        { "Red", "Yellow", "Blue", "Orange" },
+        2,
+        "Blue stars can be over 30,000 degrees C at the surface.\nRed stars are the coolest."
+    },
+    {
+        "What type of star is Betelgeuse?",
+        { "White dwarf", "Red supergiant", "Neutron star", "Yellow dwarf" },
+        1,
+        "Placed where the Sun is, Betelgeuse would swallow\nthe orbits of Mercury, Venus, Earth and Mars."
+    },
+    {
+        "What type of star is our Sun?",
+        { "Red giant", "Blue giant", "White dwarf", "Yellow dwarf" },
+        3,
+        "The Sun is middle-aged, about 4.6 billion years old."
+    },
+    {
+        "How long does sunlight take to reach Earth?",
+        { "About 8 seconds", "About 8 minutes", "About 8 hours", "About 8 days" },
+        1,
+        "You always see the Sun as it was roughly 8 minutes ago."
+    },
+    {
+        "A star pattern that is NOT an official constellation\n(like the Big Dipper) is called:",
+        { "An asterism", "A nebula", "A cluster", "A quasar" },
+        0,
+        "The Summer Triangle is another famous asterism."
+    },
+    {
+        "What is a \"shooting star\" actually?",
+        { "A star falling out of the sky", "A comet's tail", "A meteor burning up in Earth's atmosphere", "A satellite reflecting sunlight" },
+        2,
+        "Most meteors are smaller than a grain of sand."
+    },
+    {
+        "Which meteor shower peaks every August?",
+        { "Leonids", "Geminids", "Orionids", "Perseids" },
+        3,
+        "The Perseids come from debris left by Comet Swift-Tuttle."
+    },
+    {
+        "In Indian astronomy, the Big Dipper is known as:",
+        { "Navagraha", "Saptarishi", "Krittika", "Dhruva" },
+        1,
+        "Saptarishi means the \"Seven Sages\"."
+    },
+    {
+        "Which star pair in the Saptarishi is traditionally\nshown to newlyweds in Hindu weddings?",
+        { "Vasishtha and Arundhati", "Rohini and Chandra", "Ashwini and Bharani", "Swati and Chitra" },
+        0,
+        "In Western names this pair is Mizar and Alcor,\nonce used as an eyesight test."
+    },
+    {
+        "Which star is NOT part of the Summer Triangle?",
+        { "Vega", "Deneb", "Sirius", "Altair" },
+        2,
+        "The Summer Triangle connects the constellations\nLyra, Cygnus and Aquila."
+    },
+    {
+        "What shape is our Milky Way galaxy?",
+        { "Elliptical", "Irregular", "Ring", "Barred spiral" },
+        3,
+        "Our solar system sits in a minor arm,\nabout halfway out from the centre."
+    },
+    {
+        "Which is the smallest of the 88 constellations?",
+        { "Crux (Southern Cross)", "Equuleus", "Ursa Minor", "Lyra" },
+        0,
+        "Crux appears on the flags of Australia,\nNew Zealand and Brazil."
+    },
+    {
+        "Which is the largest of the 88 constellations?",
+        { "Virgo", "Hydra", "Ursa Major", "Orion" },
+        1,
+        "Hydra, the water snake, stretches across\nmore than a quarter of the sky."
+    },
+    {
+        "Which planet is called both the \"Morning Star\"\nand the \"Evening Star\"?",
+        { "Mars", "Jupiter", "Venus", "Mercury" },
+        2,
+        "After the Moon, Venus is the brightest\nnatural object in the night sky."
+    },
+    {
+        "Why does Polaris seem to stay still while\nother stars move across the sky?",
+        { "It is the closest star to Earth", "It lies almost in line with Earth's axis", "It moves at the same speed as Earth", "It is the brightest star" },
+        1,
+        "Every other star appears to circle\naround Polaris each night."
+    },
+    {
+        "How is Betelgeuse expected to end its life?",
+        { "As a planetary nebula", "As a brown dwarf", "As a comet", "In a supernova explosion" },
+        3,
+        "When it explodes, it may be bright enough\nto see in daylight for weeks."
+    },
+    {
+        "Which space telescope, launched in 2021,\nobserves mainly in infrared?",
+        { "Hubble", "Kepler", "James Webb", "Chandra" },
+        2,
+        "Its main mirror is made of 18 gold-coated\nhexagonal segments."
+    },
+    {
+        "The band of constellations the Sun appears to pass\nthrough during a year is called:",
+        { "The Galactic Plane", "The Zodiac", "The Celestial Pole", "The Asterism" },
+        1,
+        "Indian astronomy divides this band into\n12 rashis and 27 nakshatras."
+    }
+};
+
+int numQuestions = sizeof(questions) / sizeof(questions[0]);
 void drawStripedPlanet(Planet p)
 { 
     Color dark = ColorBrightness(p.colour,-0.3f);
@@ -119,6 +319,21 @@ int main(void){
     switch (current) {
         case SCREEN_TITLE:
         if (IsKeyPressed(KEY_ENTER)) {
+            current = SCREEN_EXPLANATION_1;
+        }
+        break;
+        case SCREEN_EXPLANATION_1:
+        if (IsKeyPressed(KEY_ENTER)) {
+            current = SCREEN_DIETY;
+        }
+        break;
+        case SCREEN_DIETY:
+        if (IsKeyPressed(KEY_ENTER)) {
+            current = SCREEN_EXPLANATION_2;
+        }
+        break;
+        case SCREEN_EXPLANATION_2:
+        if (IsKeyPressed(KEY_ENTER)) {
             current = SCREEN_FLYING;
         }
         break;
@@ -145,9 +360,33 @@ int main(void){
         case SCREEN_FLYING:
             drawDashboard();
             break;
+        case SCREEN_EXPLANATION_1:
+            drawDashboard();
+            DrawText("Explanation 1 goes here", 330, 250, 30, WHITE);
+            break;
+        case SCREEN_DIETY:
+            drawDashboard();
+            DrawText("DIETY GOES HERE", 330, 250, 30, WHITE);
+            break;
+        case SCREEN_EXPLANATION_2:
+            drawDashboard();
+            DrawText("Explanation 2 goes here", 330, 250, 30, WHITE);
+            break;
         case SCREEN_QUESTION:
             drawDashboard();
             DrawText("Question goes here", 330, 250, 30, WHITE);
+            break;
+        case SCREEN_RESULT:
+            drawDashboard();
+            DrawText("Result goes here", 330, 250, 30, WHITE);
+            break;
+        case SCREEN_GAMEOVER:
+            drawDashboard();
+            DrawText("Game Over", 330, 250, 30, WHITE);
+            break;
+        case SCREEN_WIN:
+            drawDashboard();
+            DrawText("You Win!", 330, 250, 30, WHITE);
             break;
         default:
             break;
